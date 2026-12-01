@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>IoT Messaging Dashboard</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 24px; background: #0f1117; color: #e6e6e6; }
+  h1 { font-size: 20px; }
+  h2 { font-size: 15px; color: #9aa; margin-top: 28px; }
+  .stats { display: flex; gap: 16px; flex-wrap: wrap; }
+  .stat-box { background: #1a1d27; border-radius: 8px; padding: 12px 18px; min-width: 120px; }
+  .stat-box .label { font-size: 12px; color: #8a8f9c; }
+  .stat-box .value { font-size: 24px; font-weight: 600; }
+  table { border-collapse: collapse; width: 100%; margin-top: 8px; }
+  th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid #2a2d38; font-size: 13px; }
+  th { color: #8a8f9c; font-weight: 500; }
+  .alert-row { color: #ff6b6b; }
+  .delayed-row { color: #ffb86b; }
+</style>
+</head>
+<body>
+<h1>IoT Messaging System — Live Dashboard</h1>
+
+<div class="stats" id="stats"></div>
+
+<h2>Latest Reading per Sensor</h2>
+<table id="latest-table">
+  <thead><tr><th>Sensor</th><th>Type</th><th>Metric</th><th>Value</th><th>Seq</th><th>Delayed</th></tr></thead>
+  <tbody></tbody>
+</table>
+
+<h2>Recent Urgent Alerts</h2>
+<table id="alerts-table">
+  <thead><tr><th>Sensor</th><th>Seq</th><th>Metric</th><th>Value</th><th>Latency (ms)</th></tr></thead>
+  <tbody></tbody>
+</table>
+
+<h2>Missing Sequence Numbers</h2>
+<table id="missing-table">
+  <thead><tr><th>Sensor</th><th>Missing Seq</th><th>Detected At</th></tr></thead>
+  <tbody></tbody>
+</table>
+
+<h2>Delayed Messages (&gt;2000ms)</h2>
+<table id="delayed-table">
+  <thead><tr><th>Sensor</th><th>Seq</th><th>Latency (ms)</th></tr></thead>
+  <tbody></tbody>
+</table>
+
+<script>
+async function refresh() {
+  const res = await fetch('/api/state');
+  const data = await res.json();
+
+  const statsEl = document.getElementById('stats');
+  statsEl.innerHTML = Object.entries(data.stats).map(([k, v]) =>
+    `<div class="stat-box"><div class="label">${k.replace(/_/g, ' ')}</div><div class="value">${v}</div></div>`
+  ).join('');
+
+  const latestBody = document.querySelector('#latest-table tbody');
+  latestBody.innerHTML = data.latest.map(r =>
+    `<tr class="${r.delayed ? 'delayed-row' : ''}">
+      <td>${r.sensor_id}</td><td>${r.msg_type}</td><td>${r.metric}</td>
+      <td>${r.value}</td><td>${r.seq_num}</td><td>${r.delayed ? 'yes' : ''}</td>
+    </tr>`
+  ).join('');
+
+  const alertsBody = document.querySelector('#alerts-table tbody');
+  alertsBody.innerHTML = data.alerts.map(a =>
+    `<tr class="alert-row">
+      <td>${a.sensor_id}</td><td>${a.seq_num}</td><td>${a.metric}</td>
+      <td>${a.value}</td><td>${a.received_at_ms - a.created_at_ms}</td>
+    </tr>`
+  ).join('');
+
+  const missingBody = document.querySelector('#missing-table tbody');
+  missingBody.innerHTML = data.missing.map(m =>
+    `<tr><td>${m.sensor_id}</td><td>${m.seq_num}</td><td>${new Date(m.detected_at_ms).toLocaleTimeString()}</td></tr>`
+  ).join('');
+
+  const delayedBody = document.querySelector('#delayed-table tbody');
+  delayedBody.innerHTML = data.delayed.map(d =>
+    `<tr><td>${d.sensor_id}</td><td>${d.seq_num}</td><td>${d.received_at_ms - d.created_at_ms}</td></tr>`
+  ).join('');
+}
+
+refresh();
+setInterval(refresh, 1000);
+</script>
+</body>
+</html>

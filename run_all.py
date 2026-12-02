@@ -1,17 +1,28 @@
 """Launcher: starts every component as a subprocess, in dependency order,
 without Docker. Ctrl+C stops everything.
 
-Order: broker -> shim -> dashboard/server -> gateway -> sensors.
+The MQTT broker itself is NOT started here: Mosquitto runs as a standing
+Windows service (installed via `winget install EclipseFoundation.Mosquitto`,
+listening on 127.0.0.1:1883 with anonymous access) on dev machines that have
+it. This script just checks it's reachable before wiring up the rest of the
+pipeline. If Mosquitto isn't available, fall back to `python -m
+broker.amqtt_broker` (pip-installable, same wire protocol) -- see README.
+
+Order: broker preflight -> shim -> dashboard/server -> gateway -> sensors.
 """
 
+import socket
 import subprocess
 import sys
 import time
 
+sys.path.insert(0, ".")
+
+from common.config import BROKER_HOST, BROKER_PORT
+
 PYTHON = sys.executable
 
 STEPS = [
-    ("broker", [PYTHON, "-m", "broker.amqtt_broker"], 1.5),
     ("shim", [PYTHON, "-m", "shim.relay"], 1.0),
     ("dashboard+server", [PYTHON, "-m", "dashboard.app"], 1.0),
     ("gateway", [PYTHON, "-m", "gateway.main"], 1.0),
@@ -19,7 +30,23 @@ STEPS = [
 ]
 
 
+def check_broker_reachable():
+    try:
+        with socket.create_connection((BROKER_HOST, BROKER_PORT), timeout=3):
+            return True
+    except OSError:
+        return False
+
+
 def main():
+    if not check_broker_reachable():
+        print(f"[launcher] ERROR: no MQTT broker reachable at {BROKER_HOST}:{BROKER_PORT}")
+        print("[launcher] Start Mosquitto (service should auto-start; check with "
+              "`Get-Service mosquitto` / services.msc) or run the fallback broker:")
+        print("[launcher]     python -m broker.amqtt_broker")
+        raise SystemExit(1)
+    print(f"[launcher] broker reachable at {BROKER_HOST}:{BROKER_PORT}")
+
     procs = []
     try:
         for name, cmd, settle_sec in STEPS:

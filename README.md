@@ -14,10 +14,6 @@ access, and should be flagged to the TA:
 - **No Docker.** Everything runs as plain Python processes on one host. The
   code has no Docker-specific assumptions, so containers can be added later
   (one Dockerfile per component + a compose file) without changing any logic.
-- **Broker:** defaults to `amqtt` (pure-Python, pip-installable, same MQTT
-  wire protocol) instead of Eclipse Mosquitto, since installing Mosquitto on
-  Windows needs an admin installer. If Mosquitto is available on your
-  machine, swap it in with zero code changes — see `broker/mosquitto.conf`.
 - **Disconnection simulation:** instead of `tc`/`netem`/`iptables` (which
   need root/NET_ADMIN), a Python TCP relay (`shim/relay.py`) sits between
   the Gateway and the Broker. It can sever the link, restore it, or inject
@@ -28,6 +24,33 @@ access, and should be flagged to the TA:
   "stable" sensor-to-gateway leg and the unstable Gateway-to-Broker leg
   under test.
 
+## Broker: Eclipse Mosquitto
+
+The project uses **real Eclipse Mosquitto**, per the submitted report. On
+Windows it installs via winget without needing a manual admin installer run:
+
+```
+winget install --id EclipseFoundation.Mosquitto
+```
+
+This registers Mosquitto as an always-on Windows service listening on
+`127.0.0.1:1883` with anonymous access allowed — exactly what
+`common/config.py` (`BROKER_HOST`/`BROKER_PORT`) expects. Check it's running
+with `Get-Service mosquitto` (PowerShell) or `services.msc`. `run_all.py`
+does a reachability preflight check against port 1883 before starting
+anything else and fails fast with instructions if the broker isn't up.
+
+If Mosquitto isn't installed/running (e.g. a teammate's machine, or the lab
+PC), fall back to the pip-installable pure-Python broker (same MQTT wire
+protocol, zero code changes needed elsewhere):
+
+```
+python -m broker.amqtt_broker
+```
+
+`broker/mosquitto.conf` is also provided if you want to run Mosquitto
+directly instead of via the service (`mosquitto -c broker/mosquitto.conf`).
+
 ## Running it
 
 ```
@@ -35,7 +58,7 @@ python -m venv .venv
 .venv\Scripts\activate          # Windows
 pip install -r requirements.txt
 
-python run_all.py               # starts broker, shim, server+dashboard, gateway, 4 sensors
+python run_all.py               # checks broker, then starts shim, server+dashboard, gateway, 4 sensors
 ```
 
 Dashboard: http://127.0.0.1:5000

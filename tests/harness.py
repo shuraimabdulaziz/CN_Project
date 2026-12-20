@@ -335,14 +335,14 @@ class NaiveForwarder:
         self.connected = False
         self.dropped = 0
         self._lock = threading.Lock()
-        self.client = mqtt.Client(client_id="naive-gateway", clean_session=True)
+        self.client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id="naive-gateway", clean_session=True)
         self.client.on_connect = self._on_connect
         self.client.on_disconnect = self._on_disconnect
 
-    def _on_connect(self, client, userdata, flags, rc, properties=None):
-        self.connected = rc == 0
+    def _on_connect(self, client, userdata, flags, rc, properties):
+        self.connected = not rc.is_failure
 
-    def _on_disconnect(self, client, userdata, rc, properties=None):
+    def _on_disconnect(self, client, userdata, disconnect_flags, rc, properties):
         self.connected = False
 
     def start(self):

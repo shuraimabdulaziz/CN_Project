@@ -52,12 +52,14 @@ def run_once(outage_sec, design):
             sink = forwarder.send
 
         gen = H.TrafficGen(sink, rate_hz=RATE_HZ)
+        start_ms = int(time.time() * 1000)
         gen.start()
         print(f"[{label}] {PRE_SEC}s normal traffic...")
         time.sleep(PRE_SEC)
 
         print(f"[{label}] SEVER for {outage_sec}s")
         stack.control("sever")
+        sever_ms = int(time.time() * 1000)
         time.sleep(outage_sec)
         stack.control("restore")
         restore_ms = int(time.time() * 1000)
@@ -75,6 +77,14 @@ def run_once(outage_sec, design):
         stats = stack.stats()
         summary = H.delivery_summary(gen.sent, rows)
         got = summary["received_at"]
+
+        # Arrival time of every reading, for the "message rate over time" graph.
+        H.write_csv(f"disconnect_timeline_{outage_sec}s_{design}.csv", [
+            {"received_s": round((recv - start_ms) / 1000.0, 3),
+             "sever_s": round((sever_ms - start_ms) / 1000.0, 3),
+             "restore_s": round((restore_ms - start_ms) / 1000.0, 3)}
+            for recv in sorted(got.values())
+        ])
 
         before_restore = [k for k, created in gen.sent.items() if created < restore_ms]
         if all(k in got for k in before_restore):

@@ -30,8 +30,8 @@ ensure_dirs()
 storage = ServerStorage()
 
 
-def on_connect(client, userdata, flags, rc, properties=None):
-    if rc == 0:
+def on_connect(client, userdata, flags, rc, properties):
+    if not rc.is_failure:
         print("[server] connected to broker")
         client.subscribe([(TELEMETRY_TOPIC_WILDCARD, SERVER_SUBSCRIBE_QOS), (ALERT_TOPIC_WILDCARD, SERVER_SUBSCRIBE_QOS)])
     else:
@@ -67,7 +67,7 @@ def start_mqtt_background():
     """Connects to the broker and runs the MQTT network loop on a background
     thread, leaving the main thread free to run the Flask dashboard."""
     ensure_dirs()
-    client = mqtt.Client(client_id="central-server", clean_session=False)
+    client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id="central-server", clean_session=False)
     client.on_connect = on_connect
     client.on_message = on_message
     client.connect(BROKER_HOST, BROKER_PORT, keepalive=10)

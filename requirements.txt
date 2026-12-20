@@ -1,3 +1,4 @@
 paho-mqtt>=2.0
 flask>=3.0
 amqtt>=0.12
+matplotlib>=3.7

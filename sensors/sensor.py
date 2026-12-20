@@ -37,6 +37,30 @@ def connect_with_retry(host, port, log_prefix):
             delay = min(delay * 2, 10)
 
 
+def _read_directive(sock, recv_buf, log_prefix, rate):
+    """Optional adaptive rate control: the gateway may send back a control
+    line telling this sensor to slow down / resume normal rate.
+    select() avoids touching the socket's blocking/timeout mode."""
+    readable, _, _ = select.select([sock], [], [], 0.05)
+    if not readable:
+        return recv_buf
+    try:
+        chunk = sock.recv(256)
+    except OSError:
+        chunk = b""
+    recv_buf += chunk
+    while b"\n" in recv_buf:
+        line, recv_buf = recv_buf.split(b"\n", 1)
+        directive = line.decode("utf-8").strip()
+        if directive == "SLOW":
+            rate["interval"] = SENSOR_SLOW_INTERVAL_SEC
+            print(f"{log_prefix} gateway requested SLOW rate (alerts still sent immediately)")
+        elif directive == "NORMAL":
+            rate["interval"] = SENSOR_NORMAL_INTERVAL_SEC
+            print(f"{log_prefix} gateway requested NORMAL rate")
+    return recv_buf
+
+
 def run_sensor(sensor_id):
     if sensor_id not in SENSOR_DEFS:
         raise SystemExit(f"Unknown sensor_id {sensor_id!r}. Known: {list(SENSOR_DEFS)}")
@@ -46,13 +70,17 @@ def run_sensor(sensor_id):
     log_prefix = f"[{sensor_id}]"
 
     seq_num = 0
-    interval = SENSOR_NORMAL_INTERVAL_SEC
+    # Adaptive rate control only spaces out ROUTINE readings. The sensor
+    # still samples every SENSOR_NORMAL_INTERVAL_SEC, so an alert is sent the
+    # moment it happens even while the gateway has asked for the slow rate.
+    rate = {"interval": SENSOR_NORMAL_INTERVAL_SEC}
+    last_routine_sent = 0.0
     sock = connect_with_retry(GATEWAY_HOST, GATEWAY_SENSOR_PORT, log_prefix)
     recv_buf = b""
 
     try:
         while True:
-            seq_num += 1
+            routine_interval = rate["interval"]
             if random.random() < SENSOR_ALERT_PROBABILITY:
                 # Occasional abnormal spike: lands above the alert threshold
                 # by 0.5x to 3x the sensor's normal jitter.
@@ -60,6 +88,17 @@ def run_sensor(sensor_id):
             else:
                 value = round(cfg["base"] + random.uniform(-cfg["jitter"], cfg["jitter"]), 2)
             is_alert = value >= cfg["alert_threshold"]
+            now = time.monotonic()
+            # Small tolerance so 5 one-second ticks count as 5 seconds.
+            send = is_alert or now - last_routine_sent >= routine_interval - 0.1
+            if not send:
+                recv_buf = _read_directive(sock, recv_buf, log_prefix, rate)
+                time.sleep(SENSOR_NORMAL_INTERVAL_SEC)
+                continue
+
+            # seq_num only counts readings actually sent, so skipped samples
+            # never show up as "missing" at the server.
+            seq_num += 1
             msg = make_reading(sensor_id, seq_num, metric, value, is_alert)
 
             try:
@@ -70,32 +109,14 @@ def run_sensor(sensor_id):
                 sock = connect_with_retry(GATEWAY_HOST, GATEWAY_SENSOR_PORT, log_prefix)
                 recv_buf = b""
                 continue
+            if not is_alert:
+                last_routine_sent = now
 
             kind = "ALERT" if is_alert else "routine"
             print(f"{log_prefix} seq={seq_num} {kind} {metric}={value}")
 
-            # Optional adaptive rate control: gateway may send back a control
-            # line telling this sensor to slow down / resume normal rate.
-            # select() avoids touching the socket's blocking/timeout mode.
-            readable, _, _ = select.select([sock], [], [], 0.05)
-            if readable:
-                try:
-                    chunk = sock.recv(256)
-                except OSError:
-                    chunk = b""
-                if chunk:
-                    recv_buf += chunk
-                    while b"\n" in recv_buf:
-                        line, recv_buf = recv_buf.split(b"\n", 1)
-                        directive = line.decode("utf-8").strip()
-                        if directive == "SLOW":
-                            interval = SENSOR_SLOW_INTERVAL_SEC
-                            print(f"{log_prefix} gateway requested SLOW rate")
-                        elif directive == "NORMAL":
-                            interval = SENSOR_NORMAL_INTERVAL_SEC
-                            print(f"{log_prefix} gateway requested NORMAL rate")
-
-            time.sleep(interval)
+            recv_buf = _read_directive(sock, recv_buf, log_prefix, rate)
+            time.sleep(SENSOR_NORMAL_INTERVAL_SEC)
     finally:
         sock.close()
 

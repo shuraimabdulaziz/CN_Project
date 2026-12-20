@@ -17,6 +17,7 @@ Controlled via a line-based TCP control socket on SHIM_CONTROL_PORT so test
 scripts (tests/disconnect_test.py etc.) can drive it programmatically.
 """
 
+import queue
 import random
 import socket
 import sys
@@ -71,7 +72,38 @@ class RelayState:
 STATE = RelayState()
 
 
+def _close_both(src, dst):
+    for s in (src, dst):
+        try:
+            s.close()
+        except OSError:
+            pass
+
+
+def _sender(dst, outbox: "queue.Queue", src):
+    """Forwards each chunk once its due time arrives. Chunks wait in
+    parallel, like packets in flight on a real link, so DELAY adds latency
+    without also capping throughput."""
+    try:
+        while True:
+            item = outbox.get()
+            if item is None:
+                break
+            due, data = item
+            wait = due - time.monotonic()
+            if wait > 0:
+                time.sleep(wait)
+            dst.sendall(data)
+    except OSError:
+        pass
+    finally:
+        _close_both(src, dst)
+
+
 def pump(src, dst, state: RelayState, label):
+    outbox = queue.Queue()
+    sender = threading.Thread(target=_sender, args=(dst, outbox, src), daemon=True)
+    sender.start()
     try:
         while True:
             data = src.recv(4096)
@@ -84,17 +116,13 @@ def pump(src, dst, state: RelayState, label):
                 delay = state.delay_ms
             if loss and random.random() * 100 < loss:
                 continue  # simulate packet loss by silently dropping this chunk
-            if delay:
-                time.sleep(delay / 1000.0)
-            dst.sendall(data)
+            outbox.put((time.monotonic() + delay / 1000.0, data))
     except OSError:
         pass
     finally:
-        for s in (src, dst):
-            try:
-                s.close()
-            except OSError:
-                pass
+        outbox.put(None)
+        sender.join()
+        _close_both(src, dst)
 
 
 def handle_client(client_sock, state: RelayState):

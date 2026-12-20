@@ -81,6 +81,9 @@ SENSOR_DEFS = {
 # --- Gateway buffering ---
 GATEWAY_DB_PATH = os.path.join(DATA_DIR, "gateway.db")
 GATEWAY_ADAPTIVE_BACKLOG_THRESHOLD = 50  # optional extension trigger
+# Second trigger: smoothed publish -> PUBACK time above this means the link
+# to the broker is congested or slow.
+GATEWAY_ADAPTIVE_RTT_MS = 500
 
 # --- Central server ---
 SERVER_DB_PATH = os.path.join(DATA_DIR, "server.db")

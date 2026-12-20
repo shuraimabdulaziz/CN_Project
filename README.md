@@ -99,6 +99,13 @@ folder. Each prints a results table and a PASS/FAIL list, and saves a CSV to
 | `python -m tests.test_disconnect_recovery` | Scenario 2: 30 s and 60 s outage, no buffering vs SQLite buffering (delivery %, missing, duplicates, recovery time) | ~6 min |
 | `python -m tests.test_qos_comparison` | Scenario 1: QoS 0 / 1 / 2 at 10% and 20% loss with 100 ms delay | ~10 min |
 
+After running the tests, draw the three graphs from the evaluation plan
+(saved as PNGs in `results/`):
+
+```
+python -m tests.plot_results
+```
+
 Useful options: `--duration 30` (disconnect test, repeatable);
 `--qos 1 --loss 20 --trials 3` (QoS test; packet loss is random, so average a
 few trials). Set `KEEP_TEST_DATA=1` to keep each run's logs and databases for
@@ -111,3 +118,32 @@ dashboard API also reports `gaps_filled`.
 
 Sensors raise a random alert on about 5% of readings; tune it with
 `SENSOR_ALERT_PROBABILITY` in `common/config.py`.
+
+## Known limitations
+
+- **The shim's `loss` mode is not real packet loss.** Both sides of the shim
+  are ordinary TCP connections, so the shim drops chunks of bytes from inside
+  a reliable byte stream. That corrupts MQTT framing, and the broker closes
+  the connection (or it times out on keep-alive). Real packet loss
+  (`tc netem`) is repaired by TCP retransmission and the application only
+  sees extra delay; MQTT QoS only matters when the TCP connection itself
+  drops. So the QoS comparison really measures an *unstable link that breaks
+  the connection at random*, with the loss percentage setting how often.
+  That is a realistic IoT condition, but it explains why QoS 0 loses data
+  here and why latencies include keep-alive timeouts. `sever`/`restore` (the
+  disconnect and priority tests) is unaffected. See
+  `docs/wsl_netem_draft.md` for running the same test with real loss.
+
+## Notes on results
+
+- **QoS 2 rows show duplicates.** The system itself runs QoS 1 with
+  server-side deduplication by design. QoS 2 only appears in the comparison
+  test. When the link drops, the gateway's store-and-forward layer republishes
+  unconfirmed rows as new MQTT messages, which QoS 2's handshake cannot
+  recognise as repeats; the server drops them. This is why delivery
+  guarantees come from the application (gateway buffer + server dedup), not
+  from the QoS level.
+- **Adaptive rate control** slows only routine readings (1/s to 1 every 5 s).
+  Sensors keep sampling every second, so alerts are still sent immediately.
+  It triggers when the gateway backlog exceeds 50 messages or the smoothed
+  publish-to-PUBACK time exceeds 500 ms (`common/config.py`).

@@ -10,7 +10,14 @@ import json
 import sqlite3
 import threading
 
-from common.config import GATEWAY_DB_PATH
+from common.config import GATEWAY_DB_PATH, GATEWAY_REPLAY_MODE
+
+# SQL ORDER BY clauses for the two replay modes. Fixed strings, never built
+# from user input.
+_REPLAY_ORDER = {
+    "priority": "priority DESC, seq_num ASC",
+    "fifo": "id ASC",
+}
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS messages (
@@ -53,8 +60,16 @@ class GatewayBuffer:
         awaiting PUBACK confirmation."""
         with self._lock:
             self._conn.execute(
-                "UPDATE messages SET status='SENT', mqtt_mid=? WHERE id=?",
+                "UPDATE messages SET status='SENT', mqtt_mid=? WHERE id=? AND status='PENDING'",
                 (mqtt_mid, row_id),
+            )
+            self._conn.commit()
+
+    def mark_acked_by_id(self, row_id: int):
+        with self._lock:
+            self._conn.execute(
+                "UPDATE messages SET status='ACKED' WHERE id=?",
+                (row_id,),
             )
             self._conn.commit()
 
@@ -74,12 +89,14 @@ class GatewayBuffer:
             self._conn.commit()
 
     def fetch_pending_batch(self, limit=50):
-        """Alerts (priority 1) before routine (priority 0); within a priority,
-        oldest sequence first."""
+        """Default ("priority" mode): alerts (priority 1) before routine
+        (priority 0); within a priority, oldest sequence first. In "fifo" mode
+        (tests only) it is plain arrival order."""
+        order = _REPLAY_ORDER.get(GATEWAY_REPLAY_MODE, _REPLAY_ORDER["priority"])
         with self._lock:
             cur = self._conn.execute(
-                "SELECT id, payload FROM messages WHERE status='PENDING' "
-                "ORDER BY priority DESC, seq_num ASC LIMIT ?",
+                f"SELECT id, payload FROM messages WHERE status='PENDING' "
+                f"ORDER BY {order} LIMIT ?",
                 (limit,),
             )
             return cur.fetchall()

@@ -3,6 +3,7 @@ deduplication, missing-sequence gap detection, and delayed-message flagging.
 """
 
 import json
+import os
 import sqlite3
 import threading
 
@@ -28,11 +29,16 @@ CREATE TABLE IF NOT EXISTS missing_gaps (
     seq_num INTEGER NOT NULL,
     detected_at_ms INTEGER NOT NULL
 );
+CREATE INDEX IF NOT EXISTS idx_missing_gaps_sensor_seq
+    ON missing_gaps (sensor_id, seq_num);
 """
 
 
 class ServerStorage:
     def __init__(self, db_path=SERVER_DB_PATH):
+        parent = os.path.dirname(db_path)
+        if parent:
+            os.makedirs(parent, exist_ok=True)
         self._lock = threading.Lock()
         self._conn = sqlite3.connect(db_path, check_same_thread=False)
         self._conn.execute("PRAGMA journal_mode=WAL;")
@@ -42,6 +48,7 @@ class ServerStorage:
         self._seen = set()           # (sensor_id, seq_num) already accepted
         self._expected_seq = {}      # sensor_id -> next expected seq_num
         self.duplicate_count = 0
+        self.gaps_filled = 0         # "missing" seq numbers that arrived late after all
         self._load_seen_from_db()
 
     def _load_seen_from_db(self):
@@ -55,7 +62,15 @@ class ServerStorage:
 
         Returns a dict describing what happened:
           {"status": "duplicate"} or
-          {"status": "accepted", "delayed": bool, "missing": [seq,...]}
+          {"status": "accepted", "delayed": bool, "missing": [seq,...],
+           "filled_gap": bool}
+
+        "missing" lists sequence numbers skipped over by this message (it
+        arrived ahead of them). "filled_gap" is True when this message is
+        itself one of those earlier skipped numbers finally turning up (e.g.
+        routine readings arriving after alerts that jumped the replay queue);
+        its row is then removed from missing_gaps, so missing_gaps only ever
+        holds numbers that are still genuinely absent.
         """
         sensor_id = msg["sensor_id"]
         seq_num = msg["seq_num"]
@@ -79,6 +94,18 @@ class ServerStorage:
                     )
             self._expected_seq[sensor_id] = max(expected, seq_num + 1)
 
+            # A number below the high-water mark that was never seen before is
+            # a late arrival. If we had flagged it as missing, un-flag it.
+            filled_gap = False
+            if seq_num < expected:
+                cur = self._conn.execute(
+                    "DELETE FROM missing_gaps WHERE sensor_id=? AND seq_num=?",
+                    (sensor_id, seq_num),
+                )
+                if cur.rowcount > 0:
+                    filled_gap = True
+                    self.gaps_filled += cur.rowcount
+
             delay = received_at_ms - msg["created_at_ms"]
             delayed = delay > DELAYED_THRESHOLD_MS
 
@@ -99,7 +126,7 @@ class ServerStorage:
             )
             self._conn.commit()
 
-            return {"status": "accepted", "delayed": delayed, "missing": missing}
+            return {"status": "accepted", "delayed": delayed, "missing": missing, "filled_gap": filled_gap}
 
     # ---------------- Dashboard read queries ----------------
 
@@ -152,6 +179,11 @@ class ServerStorage:
             return {
                 "total_received": total,
                 "duplicate_count": self.duplicate_count,
-                "missing_count": gaps,
+                "missing_count": gaps,          # still absent right now
+                "gaps_filled": self.gaps_filled,  # flagged missing, then arrived late
                 "delayed_count": delayed,
             }
+
+    def close(self):
+        with self._lock:
+            self._conn.close()

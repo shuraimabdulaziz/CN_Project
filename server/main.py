@@ -15,17 +15,25 @@ sys.path.insert(0, ".")
 
 import paho.mqtt.client as mqtt
 
-from common.config import ALERT_TOPIC_WILDCARD, BROKER_HOST, BROKER_PORT, TELEMETRY_TOPIC_WILDCARD, ensure_dirs
+from common.config import (
+    ALERT_TOPIC_WILDCARD,
+    BROKER_HOST,
+    BROKER_PORT,
+    SERVER_SUBSCRIBE_QOS,
+    TELEMETRY_TOPIC_WILDCARD,
+    ensure_dirs,
+)
 from common.messages import now_ms
 from server.storage import ServerStorage
 
+ensure_dirs()
 storage = ServerStorage()
 
 
 def on_connect(client, userdata, flags, rc, properties=None):
     if rc == 0:
         print("[server] connected to broker")
-        client.subscribe([(TELEMETRY_TOPIC_WILDCARD, 1), (ALERT_TOPIC_WILDCARD, 1)])
+        client.subscribe([(TELEMETRY_TOPIC_WILDCARD, SERVER_SUBSCRIBE_QOS), (ALERT_TOPIC_WILDCARD, SERVER_SUBSCRIBE_QOS)])
     else:
         print(f"[server] broker connect failed rc={rc}")
 
@@ -48,6 +56,8 @@ def on_message(client, userdata, msg):
     extra = ""
     if result["missing"]:
         extra += f" missing={result['missing']}"
+    if result["filled_gap"]:
+        extra += " (late arrival, gap filled)"
     if result["delayed"]:
         extra += " DELAYED"
     print(f"[server] {tag} {payload['sensor_id']} seq={payload['seq_num']} value={payload['value']}{extra}")

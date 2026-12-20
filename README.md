@@ -82,4 +82,32 @@ python -m shim.control status
 - `broker/` — amqtt broker entrypoint + mosquitto.conf alternative
 - `server/` — Central Server: MQTT subscribe, dedup, gap/delay detection
 - `dashboard/` — Flask live dashboard (runs the server in-process)
-- `tests/` — disconnection / QoS test scripts
+- `tests/` — automated tests (see below)
+
+## Tests
+
+Run from the project folder with the virtual environment active. The
+integration tests start their **own** broker, ports and temporary databases, so
+they do not touch a running Mosquitto, a running `run_all.py`, or your `data/`
+folder. Each prints a results table and a PASS/FAIL list, and saves a CSV to
+`results/` (handy for the report's graphs).
+
+| Command | What it checks | Time |
+|---|---|---|
+| `python -m tests.test_gap_resolution` | Unit test: late-arriving messages clear their "missing" entries; truly lost ones stay flagged | seconds |
+| `python -m tests.test_priority_replay` | Scenario 3: FIFO vs priority replay of 240 routine + 5 alert messages after an outage | ~1 min |
+| `python -m tests.test_disconnect_recovery` | Scenario 2: 30 s and 60 s outage, no buffering vs SQLite buffering (delivery %, missing, duplicates, recovery time) | ~6 min |
+| `python -m tests.test_qos_comparison` | Scenario 1: QoS 0 / 1 / 2 at 10% and 20% loss with 100 ms delay | ~10 min |
+
+Useful options: `--duration 30` (disconnect test, repeatable);
+`--qos 1 --loss 20 --trials 3` (QoS test; packet loss is random, so average a
+few trials). Set `KEEP_TEST_DATA=1` to keep each run's logs and databases for
+debugging.
+
+The server now removes a sequence number from the "missing" list when it turns
+up late (for example routine readings arriving after alerts that jumped the
+replay queue), so "missing" only shows numbers that are genuinely absent. The
+dashboard API also reports `gaps_filled`.
+
+Sensors raise a random alert on about 5% of readings; tune it with
+`SENSOR_ALERT_PROBABILITY` in `common/config.py`.

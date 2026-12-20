@@ -56,6 +56,7 @@ class Gateway:
         self.mqtt_client.on_publish = self._on_publish
         # row_id is tracked by mqtt mid (message id) assigned at publish time
         self._mid_to_rowid = {}
+        self._early_acked_mids = set()
         self._mid_lock = threading.Lock()
 
     # ---------------- MQTT lifecycle ----------------
@@ -70,13 +71,18 @@ class Gateway:
     def _on_disconnect(self, client, userdata, rc, properties=None):
         print(f"[gateway] disconnected from broker (rc={rc}); buffering locally")
         self.connected.clear()
+        with self._mid_lock:
+            self._mid_to_rowid.clear()
+            self._early_acked_mids.clear()
         self.buffer.revert_unacked_to_pending()
 
     def _on_publish(self, client, userdata, mid, reason_code=None, properties=None):
         with self._mid_lock:
             row_id = self._mid_to_rowid.pop(mid, None)
+            if row_id is None and GATEWAY_PUBLISH_QOS != 0:
+                self._early_acked_mids.add(mid)
         if row_id is not None:
-            self.buffer.mark_acked_by_mid(mid)
+            self.buffer.mark_acked_by_id(row_id)
 
     def start_mqtt(self):
         self.mqtt_client.connect_async(SHIM_HOST, SHIM_PORT, keepalive=GATEWAY_KEEPALIVE_SEC)
@@ -94,12 +100,24 @@ class Gateway:
                     msg = json.loads(payload_json)
                     msg["buffered_at_gateway"] = True
                     topic = topic_for(msg)
-                    result = self.mqtt_client.publish(topic, json.dumps(msg), qos=GATEWAY_PUBLISH_QOS)
-                    with self._mid_lock:
-                        self._mid_to_rowid[result.mid] = row_id
-                    self.buffer.mark_sent(row_id, result.mid)
+                    if GATEWAY_PUBLISH_QOS == 0:
+                        self.mqtt_client.publish(topic, json.dumps(msg), qos=0)
+                        self.buffer.mark_acked_by_id(row_id)
+                    else:
+                        result = self.mqtt_client.publish(topic, json.dumps(msg), qos=GATEWAY_PUBLISH_QOS)
+                        already_acked = False
+                        with self._mid_lock:
+                            if result.mid in self._early_acked_mids:
+                                self._early_acked_mids.discard(result.mid)
+                                already_acked = True
+                            else:
+                                self._mid_to_rowid[result.mid] = row_id
+                        if already_acked:
+                            self.buffer.mark_acked_by_id(row_id)
+                        else:
+                            self.buffer.mark_sent(row_id, result.mid)
 
-                self._check_adaptive_rate()
+            self._check_adaptive_rate()
             time.sleep(REPLAY_POLL_INTERVAL_SEC)
 
     def _check_adaptive_rate(self):

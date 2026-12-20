@@ -13,7 +13,14 @@ import time
 
 sys.path.insert(0, ".")
 
-from common.config import GATEWAY_HOST, GATEWAY_SENSOR_PORT, SENSOR_DEFS, SENSOR_NORMAL_INTERVAL_SEC, SENSOR_SLOW_INTERVAL_SEC
+from common.config import (
+    GATEWAY_HOST,
+    GATEWAY_SENSOR_PORT,
+    SENSOR_ALERT_PROBABILITY,
+    SENSOR_DEFS,
+    SENSOR_NORMAL_INTERVAL_SEC,
+    SENSOR_SLOW_INTERVAL_SEC,
+)
 from common.messages import encode, make_reading
 
 
@@ -46,7 +53,12 @@ def run_sensor(sensor_id):
     try:
         while True:
             seq_num += 1
-            value = round(cfg["base"] + random.uniform(-cfg["jitter"], cfg["jitter"]), 2)
+            if random.random() < SENSOR_ALERT_PROBABILITY:
+                # Occasional abnormal spike: lands above the alert threshold
+                # by 0.5x to 3x the sensor's normal jitter.
+                value = round(cfg["alert_threshold"] + random.uniform(0.5, 3.0) * cfg["jitter"], 2)
+            else:
+                value = round(cfg["base"] + random.uniform(-cfg["jitter"], cfg["jitter"]), 2)
             is_alert = value >= cfg["alert_threshold"]
             msg = make_reading(sensor_id, seq_num, metric, value, is_alert)
 

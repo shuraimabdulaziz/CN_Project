@@ -1,0 +1,5 @@
+outage_s,design,sent,delivered,delivery_pct,lost,missing_left,gaps_filled,duplicates_blocked,duplicate_rows,recovery_s,dropped_by_sender
+30,without_buffering,204,72,35.29,132,132,0,0,False,,132
+30,with_buffering,200,200,100.0,0,0,0,0,False,3.3,0
+60,without_buffering,324,60,18.52,264,264,0,0,False,,260
+60,with_buffering,324,324,100.0,0,0,0,0,False,5.1,0

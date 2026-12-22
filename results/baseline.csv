@@ -1,0 +1,3 @@
+design,sent,delivered,delivery_pct,duplicates,alerts,avg_latency_ms,avg_alert_latency_ms,max_alert_latency_ms
+without_buffering,240,240,100.0,0,6,0.3,0.3,2
+with_buffering,240,240,100.0,0,6,257.9,197.2,443

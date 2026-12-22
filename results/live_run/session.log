@@ -1,0 +1,11 @@
+22:34:59  t= 13.1s  all components started
+22:35:19  t= 33.1s  normal traffic: delayed_count=0, duplicate_count=0, gaps_filled=0, missing_count=0, total_received=74
+22:35:19  t= 33.3s  shim.control sever -> OK severed
+22:35:49  t= 63.3s  link down 30 s: delayed_count=0, duplicate_count=0, gaps_filled=0, missing_count=0, total_received=76
+22:35:50  t= 63.5s  shim.control restore -> OK restored
+22:36:05  t= 78.5s  15 s after restore: delayed_count=73, duplicate_count=0, gaps_filled=42, missing_count=0, total_received=189
+22:36:05  t= 78.7s  shim.control delay 400 -> OK delay=400ms
+22:36:35  t=108.7s  400 ms delay for 30 s: delayed_count=73, duplicate_count=0, gaps_filled=42, missing_count=0, total_received=231
+22:36:35  t=108.9s  shim.control delay 0 -> OK delay=0ms
+22:37:00  t=133.9s  25 s after delay removed: delayed_count=73, duplicate_count=0, gaps_filled=42, missing_count=0, total_received=308
+22:37:01  t=134.6s  stopped

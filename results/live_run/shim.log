@@ -1,0 +1,4 @@
+[shim] control socket on 127.0.0.1:18831[shim] relaying 127.0.0.1:18830 -> 127.0.0.1:1883
+
+[shim] SEVERED: link is now down
+[shim] RESTORED: link is up

@@ -25,6 +25,7 @@ sys.path.insert(0, ".")
 import paho.mqtt.client as mqtt
 
 from common.config import (
+    GATEWAY_ACK_TIMEOUT_SEC,
     GATEWAY_ADAPTIVE_BACKLOG_THRESHOLD,
     GATEWAY_ADAPTIVE_RTT_MS,
     GATEWAY_KEEPALIVE_SEC,
@@ -69,6 +70,8 @@ class Gateway:
         # control as a sign that the link to the broker is congested.
         self.ack_rtt_ms = None
         self._early_acked_mids = set()
+        self._newest_acked_sent_at = 0.0
+        self._last_ack_at = 0.0
         self._mid_lock = threading.Lock()
 
     # ---------------- MQTT lifecycle ----------------
@@ -95,6 +98,8 @@ class Gateway:
                 self._early_acked_mids.add(mid)
         if entry is not None:
             row_id, sent_at = entry
+            self._newest_acked_sent_at = max(self._newest_acked_sent_at, sent_at)
+            self._last_ack_at = time.monotonic()
             self._record_rtt(sent_at)
             self.buffer.mark_acked_by_id(row_id)
 
@@ -138,8 +143,32 @@ class Gateway:
                         else:
                             self.buffer.mark_sent(row_id, result.mid)
 
+            self._check_lost_acks()
             self._check_adaptive_rate()
             time.sleep(REPLAY_POLL_INTERVAL_SEC)
+
+    def _check_lost_acks(self):
+        """MQTT only resends after a reconnect, so a message whose PUBACK never
+        comes would stay SENT for as long as the link stays up. Drop the
+        connection in that case; the normal reconnect path resends it."""
+        with self._mid_lock:
+            if not self._mid_to_rowid:
+                return
+            oldest = min(sent_at for _, sent_at in self._mid_to_rowid.values())
+            skipped = self._newest_acked_sent_at > oldest
+            last_progress = max(oldest, self._last_ack_at)
+        now = time.monotonic()
+        waited = now - (oldest if skipped else last_progress)
+        if waited < GATEWAY_ACK_TIMEOUT_SEC:
+            return
+        sock = self.mqtt_client.socket()
+        if sock is None:
+            return
+        print(f"[gateway] no PUBACK for {waited:.0f}s; reconnecting to resend")
+        try:
+            sock.shutdown(socket.SHUT_RDWR)
+        except OSError:
+            pass
 
     def _check_adaptive_rate(self):
         """Slow the sensors down when the link is constrained: either the

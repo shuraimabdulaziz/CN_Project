@@ -7,10 +7,9 @@ constants.
 
 import os
 
-# Normal runs never set any of these environment variables, so everything
-# behaves exactly as before. The tests (tests/harness.py) set them to start
-# isolated copies of the whole system: separate ports, a throw-away data
-# folder, and a chosen QoS / replay order.
+# Only the tests set the environment variables in this file. They use them to
+# run isolated copies of the system with their own ports, data folder, QoS and
+# replay order.
 IOT_PORT_OFFSET = int(os.environ.get("IOT_PORT_OFFSET", "0"))
 
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -34,6 +33,7 @@ SHIM_CONTROL_PORT = 18831 + IOT_PORT_OFFSET  # control socket for sever/restore/
 
 GATEWAY_MQTT_CLIENT_ID = "edge-gateway-01"
 GATEWAY_KEEPALIVE_SEC = 5
+GATEWAY_ACK_TIMEOUT_SEC = 10  # reconnect and resend if a PUBACK is this late
 
 # --- MQTT topics ---
 TELEMETRY_TOPIC_PREFIX = "iot/telemetry"   # iot/telemetry/{sensor_id}

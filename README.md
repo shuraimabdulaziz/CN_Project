@@ -1,149 +1,171 @@
 # IoT Messaging System with Disconnection Recovery
 
-Group 15 — EE 347 Computer Networks, Fall 2026.
+Group 15, EE 347 Computer Networks, Fall 2026, BSCS-15 B
 
-Three-tier system: simulated sensors -> Edge Gateway (SQLite store-and-forward,
-priority replay) -> MQTT Broker -> Central Server (dedup, gap detection, delay
-detection) -> Flask dashboard.
+- Shuraim Abdul Aziz, 546636
+- Khawaja Hussain Ahmed, 551806
+- Zohaib Ali, 548200
 
-## Deviations from the Submission 1 report
+Four simulated sensors send readings to an edge gateway. The gateway saves every reading to disk and publishes it over MQTT to a central server with a live dashboard. When the link between the gateway and the broker goes down, readings wait on disk. When it comes back they are sent again, urgent alerts first, and the server drops any repeats.
 
-These were necessary because the dev/lab machines don't have admin/root
-access, and should be flagged to the TA:
+```
+sensors --TCP--> gateway --MQTT--> shim --MQTT--> broker --MQTT--> server + dashboard
+```
 
-- **No Docker.** Everything runs as plain Python processes on one host. The
-  code has no Docker-specific assumptions, so containers can be added later
-  (one Dockerfile per component + a compose file) without changing any logic.
-- **Disconnection simulation:** instead of `tc`/`netem`/`iptables` (which
-  need root/NET_ADMIN), a Python TCP relay (`shim/relay.py`) sits between
-  the Gateway and the Broker. It can sever the link, restore it, or inject
-  packet loss / delay, all via a plain control socket
-  (`python -m shim.control sever|restore|loss N|delay MS|status`).
-- **Sensor -> Gateway link:** raw TCP sockets with newline-delimited JSON
-  (not MQTT), per the architecture diagram's distinction between the
-  "stable" sensor-to-gateway leg and the unstable Gateway-to-Broker leg
-  under test.
+The shim is a small relay we wrote to break the link on purpose.
 
-## Broker: Eclipse Mosquitto
+## Prerequisites
 
-The project uses **real Eclipse Mosquitto**, per the submitted report. On
-Windows it installs via winget without needing a manual admin installer run:
+- Windows 10 or 11. The code is plain Python, but we only tested it on Windows.
+- Python 3.11. We tested with 3.11.16, and newer versions have not been tried.
+- An MQTT broker. Use Eclipse Mosquitto, or the amqtt broker that is installed with the Python packages.
+- These ports free on your machine: 1883, 5000, 9100, 18830 and 18831
+
+## Installation
+
+```
+git clone https://github.com/shuraimabdulaziz/CN_Project.git
+cd CN_Project
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+To use Mosquitto, install it once:
 
 ```
 winget install --id EclipseFoundation.Mosquitto
 ```
 
-This registers Mosquitto as an always-on Windows service listening on
-`127.0.0.1:1883` with anonymous access allowed — exactly what
-`common/config.py` (`BROKER_HOST`/`BROKER_PORT`) expects. Check it's running
-with `Get-Service mosquitto` (PowerShell) or `services.msc`. `run_all.py`
-does a reachability preflight check against port 1883 before starting
-anything else and fails fast with instructions if the broker isn't up.
+It runs as a Windows service on port 1883. Check it with `Get-Service mosquitto` in PowerShell.
 
-If Mosquitto isn't installed/running (e.g. a teammate's machine, or the lab
-PC), fall back to the pip-installable pure-Python broker (same MQTT wire
-protocol, zero code changes needed elsewhere):
+If you cannot install Mosquitto, open a second terminal, activate the same environment and leave this running:
 
 ```
 python -m broker.amqtt_broker
 ```
 
-`broker/mosquitto.conf` is also provided if you want to run Mosquitto
-directly instead of via the service (`mosquitto -c broker/mosquitto.conf`).
-
-## Running it
+## Running the system
 
 ```
-python -m venv .venv
-.venv\Scripts\activate          # Windows
-pip install -r requirements.txt
-
-python run_all.py               # checks broker, then starts shim, server+dashboard, gateway, 4 sensors
+python run_all.py
 ```
 
-Dashboard: http://127.0.0.1:5000
+This checks that the broker is reachable, then starts the shim, the server with the dashboard, the gateway and the four sensors. Open http://127.0.0.1:5000 to see the dashboard. Press Ctrl+C to stop everything.
 
-Simulate a disconnection while everything is running:
+Readings are kept in the `data` folder between runs. Sensors start counting from 1 every time, so delete `data` before a new run. Otherwise the server treats the new readings as repeats of the old ones and drops them.
+
+## Example: break the link and watch it recover
+
+With the system running, open another terminal in the project folder, activate the environment and run:
 
 ```
-python -m shim.control sever      # drop the Gateway<->Broker link
-python -m shim.control restore    # bring it back; gateway replays buffered messages
-python -m shim.control loss 20    # 20% packet loss instead of a hard outage
-python -m shim.control delay 150  # add 150ms latency
-python -m shim.control status
+python -m shim.control sever
 ```
 
-## Layout
+It prints `OK severed`. The gateway prints a line like this, and the dashboard stops updating:
 
-- `common/` — shared config, message schema
-- `sensors/` — 4 simulated sensors (temperature, pressure, gas, vibration)
-- `gateway/` — Edge Gateway: TCP ingest, SQLite buffer, MQTT publish + replay
-- `shim/` — disconnect-simulation TCP relay
-- `broker/` — amqtt broker entrypoint + mosquitto.conf alternative
-- `server/` — Central Server: MQTT subscribe, dedup, gap/delay detection
-- `dashboard/` — Flask live dashboard (runs the server in-process)
-- `tests/` — automated tests (see below)
+```
+[gateway] disconnected from broker (rc=Unspecified error); buffering locally
+```
 
-## Tests
+Wait about 30 seconds, then bring the link back:
 
-Run from the project folder with the virtual environment active. The
-integration tests start their **own** broker, ports and temporary databases, so
-they do not touch a running Mosquitto, a running `run_all.py`, or your `data/`
-folder. Each prints a results table and a PASS/FAIL list, and saves a CSV to
-`results/` (handy for the report's graphs).
+```
+python -m shim.control restore
+```
 
-| Command | What it checks | Time |
+The saved readings arrive within a few seconds. On the dashboard, the missing count goes back to 0 and the gaps filled count goes up.
+
+Other commands:
+
+| Command | Effect |
+|---|---|
+| `python -m shim.control delay 150` | Adds 150 ms in each direction |
+| `python -m shim.control loss 20` | Drops 20 percent of the data chunks |
+| `python -m shim.control status` | Shows the current state |
+
+Use `delay 0` and `loss 0` to go back to normal.
+
+## Configuration
+
+All settings are in `common/config.py`. These are the ones you are most likely to change:
+
+| Setting | Default | Meaning |
 |---|---|---|
-| `python -m tests.test_gap_resolution` | Unit test: late-arriving messages clear their "missing" entries; truly lost ones stay flagged | seconds |
-| `python -m tests.test_priority_replay` | Scenario 3: FIFO vs priority replay of 240 routine + 5 alert messages after an outage | ~1 min |
-| `python -m tests.test_disconnect_recovery` | Scenario 2: 30 s and 60 s outage, no buffering vs SQLite buffering (delivery %, missing, duplicates, recovery time) | ~6 min |
-| `python -m tests.test_qos_comparison` | Scenario 1: QoS 0 / 1 / 2 at 10% and 20% loss with 100 ms delay | ~10 min |
+| `BROKER_HOST`, `BROKER_PORT` | 127.0.0.1, 1883 | Where the broker runs |
+| `GATEWAY_KEEPALIVE_SEC` | 5 | MQTT keep-alive of the gateway |
+| `GATEWAY_ACK_TIMEOUT_SEC` | 10 | Reconnect and resend if an acknowledgement is this late |
+| `GATEWAY_PUBLISH_QOS` | 1 | QoS used by the gateway |
+| `DELAYED_THRESHOLD_MS` | 2000 | Readings older than this on arrival are marked delayed |
+| `SENSOR_NORMAL_INTERVAL_SEC` | 1 | Time between readings |
+| `SENSOR_SLOW_INTERVAL_SEC` | 5 | Time between routine readings in slow mode |
+| `SENSOR_ALERT_PROBABILITY` | 0.05 | Chance that a reading is an alert |
+| `GATEWAY_ADAPTIVE_BACKLOG_THRESHOLD` | 50 | Waiting readings that trigger slow mode |
+| `GATEWAY_ADAPTIVE_RTT_MS` | 500 | Average acknowledgement time that triggers slow mode |
 
-After running the tests, draw the three graphs from the evaluation plan
-(saved as PNGs in `results/`):
+## Running the experiments
+
+Run these from the project folder with the environment active. Each test starts its own amqtt broker on separate ports with a temporary database, so it does not touch a running system or your `data` folder. Results are saved as CSV files in `results`.
+
+| Command | What it measures | Time |
+|---|---|---|
+| `python -m tests.test_baseline` | Clean link, with and without buffering | about 1.5 min |
+| `python -m tests.test_disconnect_recovery` | 30 s and 60 s outage, with and without buffering | about 6 min |
+| `python -m tests.test_priority_replay` | Alert waiting time, arrival order against priority order | about 1 min |
+| `python -m tests.test_qos_comparison --trials 3` | QoS 0, 1 and 2 at 0, 10 and 20 percent loss with 100 ms delay | about 40 min |
+| `python -m tests.test_gap_resolution` | Unit test of the missing reading logic | seconds |
+
+Then draw the graphs:
 
 ```
 python -m tests.plot_results
 ```
 
-Useful options: `--duration 30` (disconnect test, repeatable);
-`--qos 1 --loss 20 --trials 3` (QoS test; packet loss is random, so average a
-few trials). Set `KEEP_TEST_DATA=1` to keep each run's logs and databases for
-debugging.
+Loss is random, so the QoS numbers change a little on every run. For a quick check of one case, use for example `--qos 1 --loss 20`. Set the environment variable `KEEP_TEST_DATA=1` to keep the logs and databases of each test.
 
-The server now removes a sequence number from the "missing" list when it turns
-up late (for example routine readings arriving after alerts that jumped the
-replay queue), so "missing" only shows numbers that are genuinely absent. The
-dashboard API also reports `gaps_filled`.
+`results/live_run` holds the logs and a packet capture of one full session with the real sensors. Open `mqtt_capture.pcap` in Wireshark. Port 18830 is not a standard MQTT port, so use Decode As and choose MQTT for it.
 
-Sensors raise a random alert on about 5% of readings; tune it with
-`SENSOR_ALERT_PROBABILITY` in `common/config.py`.
+## Project layout
+
+| Folder | Contents |
+|---|---|
+| `common` | Settings and message format |
+| `sensors` | The four simulated sensors |
+| `gateway` | Edge gateway and its SQLite buffer |
+| `shim` | Relay that cuts, delays or damages the link |
+| `broker` | amqtt broker script and a Mosquitto config file |
+| `server` | MQTT subscriber, duplicate filter, missing and delayed checks |
+| `dashboard` | Flask dashboard, which also starts the server |
+| `tests` | Experiments and graph script |
+| `results` | CSV files, graphs and logs from our runs |
+
+## External components
+
+These parts come from other projects.
+
+| Component | Used for |
+|---|---|
+| Eclipse Mosquitto | MQTT broker for the demo |
+| amqtt | MQTT broker for the automated tests |
+| paho-mqtt | MQTT client in the gateway and server |
+| Flask | Web server for the dashboard |
+| SQLite, through Python's sqlite3 module | Storage in the gateway and server |
+| matplotlib | Graphs |
+
+No outside dataset is used. The sensors generate all readings.
+
+## Changes from Submission 1
+
+- Everything runs as Python processes on one machine instead of Docker containers.
+- The link is broken by our shim instead of tc, netem and iptables, because those need Linux and root access.
+- Sensors talk to the gateway over plain TCP with one JSON object per line. The slow mode command goes back over the same connection.
 
 ## Known limitations
 
-- **The shim's `loss` mode is not real packet loss.** Both sides of the shim
-  are ordinary TCP connections, so the shim drops chunks of bytes from inside
-  a reliable byte stream. That corrupts MQTT framing, and the broker closes
-  the connection (or it times out on keep-alive). Real packet loss
-  (`tc netem`) is repaired by TCP retransmission and the application only
-  sees extra delay; MQTT QoS only matters when the TCP connection itself
-  drops. So the QoS comparison really measures an *unstable link that breaks
-  the connection at random*, with the loss percentage setting how often.
-  That is a realistic IoT condition, but it explains why QoS 0 loses data
-  here and why latencies include keep-alive timeouts. `sever`/`restore` (the
-  disconnect and priority tests) is unaffected. See
-  `docs/wsl_netem_draft.md` for running the same test with real loss.
-
-## Notes on results
-
-- **QoS 2 rows show duplicates.** The system itself runs QoS 1 with
-  server-side deduplication by design. QoS 2 only appears in the comparison
-  test. When the link drops, the gateway's store-and-forward layer republishes
-  unconfirmed rows as new MQTT messages, which QoS 2's handshake cannot
-  recognise as repeats; the server drops them. This is why delivery
-  guarantees come from the application (gateway buffer + server dedup), not
-  from the QoS level.
-- **Adaptive rate control** slows only routine readings (1/s to 1 every 5 s).
-  Sensors keep sampling every second, so alerts are still sent immediately.
-  It triggers when the gateway backlog exceeds 50 messages or the smoothed
-  publish-to-PUBACK time exceeds 500 ms (`common/config.py`).
+- The loss mode of the shim is not the same as real packet loss. On a real network TCP resends a lost packet. The shim removes data after TCP has delivered it, so an MQTT message or acknowledgement disappears, and sometimes the connection breaks. Read the QoS results as an unreliable link test.
+- Everything runs on one computer, so all timestamps come from the same clock.
+- The gateway checks its buffer every 0.5 seconds, which adds a small delay even on a good link.
+- A missing reading is only noticed when a later one from the same sensor arrives.
+- Acknowledged readings are never deleted from the gateway database, so it keeps growing.
+- There is no encryption or login. The broker accepts any client from the same machine.

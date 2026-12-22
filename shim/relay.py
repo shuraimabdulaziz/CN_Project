@@ -9,12 +9,13 @@ are available without admin/root on the lab machines):
   SEVER            - close all active connections and refuse new ones
                       (simulates "gateway disconnected from broker")
   RESTORE          - resume normal forwarding
-  LOSS <percent>   - randomly drop forwarded TCP chunks (crude packet loss)
+  LOSS <percent>   - randomly drop forwarded TCP chunks. Not the same as real
+                      packet loss, see Known limitations in the README
   DELAY <ms>       - add a fixed delay before forwarding each chunk
   STATUS           - report current mode
 
-Controlled via a line-based TCP control socket on SHIM_CONTROL_PORT so test
-scripts (tests/disconnect_test.py etc.) can drive it programmatically.
+Commands arrive one per line on SHIM_CONTROL_PORT, from shim/control.py or
+from the tests.
 """
 
 import queue
@@ -136,6 +137,9 @@ def handle_client(client_sock, state: RelayState):
         print(f"[shim] cannot reach broker: {exc}")
         client_sock.close()
         return
+    # The 5 s limit is only for connecting. Left on, it also cuts any link
+    # where the broker has nothing to send for 5 s, such as QoS 0 traffic.
+    broker_sock.settimeout(None)
 
     state.register(client_sock, broker_sock)
     t1 = threading.Thread(target=pump, args=(client_sock, broker_sock, state, "c->b"), daemon=True)

@@ -1,6 +1,6 @@
 """Scenario 1 from the evaluation plan: QoS comparison under packet loss.
 
-For packet loss of 10% and 20% (each with 100 ms of added delay) the real
+For packet loss of 0%, 10% and 20% (each with 100 ms of added delay) the real
 gateway publishes at MQTT QoS 0, 1 and 2 and the server subscribes at the same
 QoS, so the QoS under test is the QoS actually used end to end.
 
@@ -88,14 +88,14 @@ def run_once(qos, loss, trial, send_sec, settle_sec, heal_sec):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--qos", type=int, action="append", choices=[0, 1, 2], help="repeatable; default 0 1 2")
-    parser.add_argument("--loss", type=int, action="append", help="packet loss %%, repeatable; default 10 and 20")
+    parser.add_argument("--loss", type=int, action="append", help="packet loss %%, repeatable; default 0, 10 and 20")
     parser.add_argument("--trials", type=int, default=1)
     parser.add_argument("--send", type=int, default=SEND_SEC, help="seconds of traffic per run")
     parser.add_argument("--settle", type=int, default=SETTLE_SEC)
     parser.add_argument("--heal", type=int, default=HEAL_SEC)
     args = parser.parse_args()
     qos_levels = args.qos or [0, 1, 2]
-    losses = args.loss or [10, 20]
+    losses = args.loss or [0, 10, 20]
 
     results = []
     for loss in losses:
@@ -122,7 +122,12 @@ def main():
         return sum(vals) / len(vals) if vals else None
 
     for loss in losses:
-        if 0 in qos_levels:
+        if 0 in qos_levels and loss == 0:
+            a = avg("success_after_heal_pct", 0, loss)
+            passed = a == 100.0
+            print(f"  [{'PASS' if passed else 'FAIL'}] 0% loss: QoS 0 delivers everything on a clean link ({a}%)")
+            ok &= passed
+        elif 0 in qos_levels:
             a = avg("success_after_heal_pct", 0, loss)
             passed = a is not None and a < 100.0
             print(f"  [{'PASS' if passed else 'FAIL'}] {loss}% loss: QoS 0 loses messages permanently (after heal: {a}%)")

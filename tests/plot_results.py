@@ -65,7 +65,7 @@ def plot_qos():
     for ax in (ax1, ax2):
         ax.set_xticks(range(len(losses)))
         ax.set_xticklabels([f"{l}% loss + 100 ms" for l in losses])
-        ax.legend()
+        ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.1), ncol=3)
     ax1.set_ylabel("Delivered during the test window (%)")
     ax1.set_ylim(0, 105)
     ax1.set_title("Delivery rate by QoS")

@@ -1,0 +1,23 @@
+[gateway] listening for sensors on 0.0.0.0:9100
+[gateway] connected to broker
+[gateway] sensor connected from ('127.0.0.1', 47951)
+[gateway] sensor connected from ('127.0.0.1', 47952)
+[gateway] sensor connected from ('127.0.0.1', 47953)
+[gateway] sensor connected from ('127.0.0.1', 47954)
+[gateway] disconnected from broker (rc=Unspecified error); buffering locally
+[gateway] disconnected from broker (rc=Unspecified error); buffering locally
+[gateway] disconnected from broker (rc=Unspecified error); buffering locally
+[gateway] disconnected from broker (rc=Unspecified error); buffering locally
+[gateway] disconnected from broker (rc=Unspecified error); buffering locally
+[gateway] backlog=51 > 50; told sensors to SLOW
+[gateway] disconnected from broker (rc=Unspecified error); buffering locally
+[gateway] disconnected from broker (rc=Unspecified error); buffering locally
+[gateway] disconnected from broker (rc=Unspecified error); buffering locally
+[gateway] connected to broker
+[gateway] backlog cleared and link responsive; told sensors to resume NORMAL rate
+[gateway] PUBACK RTT=541ms > 500ms; told sensors to SLOW
+[gateway] backlog cleared and link responsive; told sensors to resume NORMAL rate
+[gateway] sensor disconnected ('127.0.0.1', 47952)
+[gateway] sensor disconnected ('127.0.0.1', 47951)[gateway] sensor disconnected ('127.0.0.1', 47953)
+
+[gateway] sensor disconnected ('127.0.0.1', 47954)

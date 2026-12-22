@@ -1,0 +1,322 @@
+[server] connected to broker
+ * Serving Flask app 'app'
+ * Debug mode: off
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on http://127.0.0.1:5000
+Press CTRL+C to quit
+[server] routine sensor_temp_01 seq=1 value=25.54
+[server] routine sensor_vibration_01 seq=1 value=1.75
+[server] routine sensor_gas_01 seq=1 value=50.89
+[server] routine sensor_pressure_01 seq=1 value=100.99
+[server] routine sensor_temp_01 seq=2 value=26.13
+[server] routine sensor_gas_01 seq=2 value=48.71
+[server] routine sensor_pressure_01 seq=2 value=100.2
+[server] routine sensor_vibration_01 seq=2 value=2.43
+[server] routine sensor_temp_01 seq=3 value=25.76
+[server] routine sensor_gas_01 seq=3 value=54.59
+[server] routine sensor_pressure_01 seq=3 value=101.67
+[server] routine sensor_vibration_01 seq=3 value=1.88
+[server] routine sensor_gas_01 seq=4 value=45.53
+[server] routine sensor_pressure_01 seq=4 value=100.06
+[server] routine sensor_temp_01 seq=4 value=23.16
+[server] routine sensor_vibration_01 seq=4 value=1.63
+[server] routine sensor_gas_01 seq=5 value=41.91
+[server] routine sensor_pressure_01 seq=5 value=100.71
+[server] routine sensor_temp_01 seq=5 value=24.23
+[server] routine sensor_vibration_01 seq=5 value=1.76
+[server] routine sensor_gas_01 seq=6 value=41.94
+[server] routine sensor_pressure_01 seq=6 value=98.78
+[server] routine sensor_temp_01 seq=6 value=25.26
+[server] routine sensor_vibration_01 seq=6 value=2.34
+[server] ALERT sensor_pressure_01 seq=7 value=116.82
+[server] routine sensor_temp_01 seq=7 value=25.29
+[server] routine sensor_vibration_01 seq=7 value=1.89
+[server] routine sensor_gas_01 seq=7 value=55.53
+[server] routine sensor_pressure_01 seq=8 value=103.32
+[server] routine sensor_temp_01 seq=8 value=24.85
+[server] routine sensor_vibration_01 seq=8 value=1.75
+[server] routine sensor_gas_01 seq=8 value=47.1
+[server] routine sensor_pressure_01 seq=9 value=101.08
+[server] routine sensor_temp_01 seq=9 value=25.51
+[server] routine sensor_vibration_01 seq=9 value=1.7
+[server] routine sensor_gas_01 seq=9 value=57.36
+[server] routine sensor_pressure_01 seq=10 value=100.32
+[server] routine sensor_temp_01 seq=10 value=23.99
+[server] routine sensor_vibration_01 seq=10 value=1.9
+[server] routine sensor_gas_01 seq=10 value=56.63
+[server] routine sensor_temp_01 seq=11 value=24.03
+[server] routine sensor_vibration_01 seq=11 value=2.47
+[server] routine sensor_gas_01 seq=11 value=57.76
+[server] routine sensor_pressure_01 seq=11 value=98.54
+[server] routine sensor_temp_01 seq=12 value=23.86
+[server] ALERT sensor_pressure_01 seq=12 value=118.79
+[server] routine sensor_gas_01 seq=12 value=53.44
+[server] routine sensor_vibration_01 seq=12 value=1.53
+[server] routine sensor_temp_01 seq=13 value=25.23
+[server] routine sensor_gas_01 seq=13 value=52.92
+[server] routine sensor_pressure_01 seq=13 value=100.71
+[server] routine sensor_vibration_01 seq=13 value=1.51
+[server] routine sensor_temp_01 seq=14 value=24.51
+[server] routine sensor_gas_01 seq=14 value=44.18
+[server] routine sensor_pressure_01 seq=14 value=102.33
+[server] routine sensor_vibration_01 seq=14 value=2.37
+[server] routine sensor_gas_01 seq=15 value=46.37
+[server] routine sensor_pressure_01 seq=15 value=98.72
+[server] routine sensor_temp_01 seq=15 value=24.43
+[server] routine sensor_vibration_01 seq=15 value=2.13
+[server] routine sensor_gas_01 seq=16 value=40.38
+[server] routine sensor_pressure_01 seq=16 value=101.42
+[server] routine sensor_temp_01 seq=16 value=25.94
+[server] routine sensor_vibration_01 seq=16 value=1.97
+[server] routine sensor_pressure_01 seq=17 value=98.1
+[server] routine sensor_temp_01 seq=17 value=23.25
+[server] routine sensor_vibration_01 seq=17 value=1.54
+[server] routine sensor_gas_01 seq=17 value=44.62
+[server] routine sensor_pressure_01 seq=18 value=101.45
+[server] routine sensor_temp_01 seq=18 value=26.13
+[server] routine sensor_vibration_01 seq=18 value=1.63
+[server] routine sensor_gas_01 seq=18 value=57.59
+[server] routine sensor_pressure_01 seq=19 value=103.04
+[server] routine sensor_temp_01 seq=19 value=23.95
+127.0.0.1 - - [22/Dec/2026 22:35:19] "GET /api/state HTTP/1.1" 200 -
+[server] routine sensor_vibration_01 seq=19 value=2.18
+[server] routine sensor_gas_01 seq=19 value=53.9
+127.0.0.1 - - [22/Dec/2026 22:35:49] "GET /api/state HTTP/1.1" 200 -
+[server] ALERT sensor_temp_01 seq=20 value=45.44 DELAYED
+[server] ALERT sensor_pressure_01 seq=26 value=121.35 missing=[20, 21, 22, 23, 24, 25] DELAYED
+[server] ALERT sensor_temp_01 seq=27 value=44.21 missing=[21, 22, 23, 24, 25, 26] DELAYED
+[server] ALERT sensor_vibration_01 seq=34 value=9.22 missing=[20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33] DELAYED
+[server] ALERT sensor_temp_01 seq=34 value=44.65 missing=[28, 29, 30, 31, 32, 33] DELAYED
+[server] ALERT sensor_pressure_01 seq=35 value=118.46 missing=[27, 28, 29, 30, 31, 32, 33, 34] DELAYED
+[server] ALERT sensor_temp_01 seq=36 value=42.31 missing=[35] DELAYED
+[server] ALERT sensor_temp_01 seq=37 value=43.9 DELAYED
+[server] ALERT sensor_temp_01 seq=39 value=42.27 missing=[38] DELAYED
+[server] routine sensor_vibration_01 seq=20 value=1.72 (late arrival, gap filled) DELAYED
+[server] routine sensor_gas_01 seq=20 value=54.74 DELAYED
+[server] routine sensor_pressure_01 seq=20 value=99.4 (late arrival, gap filled) DELAYED
+[server] routine sensor_vibration_01 seq=21 value=2.28 (late arrival, gap filled) DELAYED
+[server] routine sensor_gas_01 seq=21 value=40.17 DELAYED
+[server] routine sensor_pressure_01 seq=21 value=101.75 (late arrival, gap filled) DELAYED
+[server] routine sensor_temp_01 seq=21 value=24.63 (late arrival, gap filled) DELAYED
+[server] routine sensor_vibration_01 seq=22 value=1.82 (late arrival, gap filled) DELAYED
+[server] routine sensor_gas_01 seq=22 value=47.27 DELAYED
+[server] routine sensor_pressure_01 seq=22 value=101.01 (late arrival, gap filled) DELAYED
+[server] routine sensor_temp_01 seq=22 value=25.48 (late arrival, gap filled) DELAYED
+[server] routine sensor_vibration_01 seq=23 value=2.39 (late arrival, gap filled) DELAYED
+[server] routine sensor_gas_01 seq=23 value=59.98 DELAYED
+[server] routine sensor_pressure_01 seq=23 value=103.06 (late arrival, gap filled) DELAYED
+[server] routine sensor_temp_01 seq=23 value=26.8 (late arrival, gap filled) DELAYED
+[server] routine sensor_vibration_01 seq=24 value=1.81 (late arrival, gap filled) DELAYED
+[server] routine sensor_gas_01 seq=24 value=50.27 DELAYED
+[server] routine sensor_pressure_01 seq=24 value=102.76 (late arrival, gap filled) DELAYED
+[server] routine sensor_temp_01 seq=24 value=26.54 (late arrival, gap filled) DELAYED
+[server] routine sensor_vibration_01 seq=25 value=2.28 (late arrival, gap filled) DELAYED
+[server] routine sensor_gas_01 seq=25 value=45.71 DELAYED
+[server] routine sensor_pressure_01 seq=25 value=100.59 (late arrival, gap filled) DELAYED
+[server] routine sensor_temp_01 seq=25 value=24.87 (late arrival, gap filled) DELAYED
+[server] routine sensor_vibration_01 seq=26 value=1.99 (late arrival, gap filled) DELAYED
+[server] routine sensor_gas_01 seq=26 value=57.73 DELAYED
+[server] routine sensor_temp_01 seq=26 value=25.72 (late arrival, gap filled) DELAYED
+[server] routine sensor_vibration_01 seq=27 value=2.25 (late arrival, gap filled) DELAYED
+[server] routine sensor_gas_01 seq=27 value=42.8 DELAYED
+[server] routine sensor_pressure_01 seq=27 value=103.81 (late arrival, gap filled) DELAYED
+[server] routine sensor_vibration_01 seq=28 value=2.1 (late arrival, gap filled) DELAYED
+[server] routine sensor_gas_01 seq=28 value=48.63 DELAYED
+[server] routine sensor_pressure_01 seq=28 value=99.01 (late arrival, gap filled) DELAYED
+[server] routine sensor_temp_01 seq=28 value=24.76 (late arrival, gap filled) DELAYED
+[server] routine sensor_vibration_01 seq=29 value=1.79 (late arrival, gap filled) DELAYED
+[server] routine sensor_gas_01 seq=29 value=48.83 DELAYED
+[server] routine sensor_pressure_01 seq=29 value=103.7 (late arrival, gap filled) DELAYED
+[server] routine sensor_temp_01 seq=29 value=24.42 (late arrival, gap filled) DELAYED
+[server] routine sensor_vibration_01 seq=30 value=1.94 (late arrival, gap filled) DELAYED
+[server] routine sensor_gas_01 seq=30 value=46.75 DELAYED
+[server] routine sensor_pressure_01 seq=30 value=102.34 (late arrival, gap filled) DELAYED
+[server] routine sensor_temp_01 seq=30 value=23.94 (late arrival, gap filled) DELAYED
+[server] routine sensor_vibration_01 seq=31 value=1.58 (late arrival, gap filled) DELAYED
+[server] routine sensor_gas_01 seq=31 value=47.45 DELAYED
+[server] routine sensor_pressure_01 seq=31 value=101.08 (late arrival, gap filled) DELAYED
+[server] routine sensor_temp_01 seq=31 value=23.03 (late arrival, gap filled) DELAYED
+[server] routine sensor_vibration_01 seq=32 value=2.25 (late arrival, gap filled) DELAYED
+[server] routine sensor_gas_01 seq=32 value=46.78 DELAYED
+[server] routine sensor_pressure_01 seq=32 value=102.24 (late arrival, gap filled) DELAYED
+[server] routine sensor_temp_01 seq=32 value=25.53 (late arrival, gap filled) DELAYED
+[server] routine sensor_vibration_01 seq=33 value=2.29 (late arrival, gap filled) DELAYED
+[server] routine sensor_gas_01 seq=33 value=44.73 DELAYED
+[server] routine sensor_pressure_01 seq=33 value=98.88 (late arrival, gap filled) DELAYED
+[server] routine sensor_temp_01 seq=33 value=25.39 (late arrival, gap filled) DELAYED
+[server] routine sensor_gas_01 seq=34 value=56.13 DELAYED
+[server] routine sensor_pressure_01 seq=34 value=99.68 (late arrival, gap filled) DELAYED
+[server] routine sensor_gas_01 seq=35 value=53.32 DELAYED
+[server] routine sensor_vibration_01 seq=35 value=2.08 DELAYED
+[server] routine sensor_temp_01 seq=35 value=26.16 (late arrival, gap filled) DELAYED
+[server] routine sensor_gas_01 seq=36 value=48.33 DELAYED
+[server] routine sensor_vibration_01 seq=36 value=1.51 DELAYED
+[server] routine sensor_pressure_01 seq=36 value=102.7 DELAYED
+[server] routine sensor_pressure_01 seq=37 value=99.99 DELAYED
+[server] routine sensor_temp_01 seq=38 value=23.79 (late arrival, gap filled) DELAYED
+[server] routine sensor_temp_01 seq=40 value=26.48 DELAYED
+[server] routine sensor_vibration_01 seq=37 value=2.37
+[server] routine sensor_gas_01 seq=37 value=44.02
+[server] routine sensor_pressure_01 seq=38 value=103.09
+[server] routine sensor_temp_01 seq=41 value=23.34
+[server] routine sensor_gas_01 seq=38 value=44.09
+[server] routine sensor_pressure_01 seq=39 value=101.51
+[server] routine sensor_vibration_01 seq=38 value=2.22
+[server] routine sensor_temp_01 seq=42 value=25.97
+[server] ALERT sensor_pressure_01 seq=40 value=123.94
+[server] routine sensor_gas_01 seq=39 value=42.2
+[server] routine sensor_vibration_01 seq=39 value=1.83
+[server] routine sensor_gas_01 seq=40 value=55.19
+[server] routine sensor_pressure_01 seq=41 value=98.31
+[server] routine sensor_temp_01 seq=43 value=24.69
+[server] routine sensor_vibration_01 seq=40 value=2.11
+[server] routine sensor_gas_01 seq=41 value=49.74
+[server] routine sensor_pressure_01 seq=42 value=103.59
+[server] routine sensor_temp_01 seq=44 value=24.53
+[server] routine sensor_vibration_01 seq=41 value=2.14
+[server] routine sensor_gas_01 seq=42 value=49.65
+[server] routine sensor_pressure_01 seq=43 value=100.33
+[server] routine sensor_temp_01 seq=45 value=23.71
+[server] routine sensor_vibration_01 seq=42 value=1.81
+[server] ALERT sensor_gas_01 seq=43 value=169.03
+[server] routine sensor_pressure_01 seq=44 value=101.23
+[server] routine sensor_temp_01 seq=46 value=23.4
+[server] routine sensor_vibration_01 seq=43 value=1.54
+[server] routine sensor_pressure_01 seq=45 value=102.27
+[server] routine sensor_temp_01 seq=47 value=25.23
+[server] routine sensor_vibration_01 seq=44 value=2.11
+[server] routine sensor_gas_01 seq=44 value=49.28
+[server] routine sensor_pressure_01 seq=46 value=102.72
+[server] routine sensor_temp_01 seq=48 value=25.67
+[server] routine sensor_vibration_01 seq=45 value=2.24
+[server] routine sensor_gas_01 seq=45 value=45.07
+[server] routine sensor_pressure_01 seq=47 value=98.77
+[server] routine sensor_temp_01 seq=49 value=26.21
+[server] routine sensor_vibration_01 seq=46 value=1.67
+[server] routine sensor_gas_01 seq=46 value=49.45
+[server] routine sensor_temp_01 seq=50 value=24.72
+127.0.0.1 - - [22/Dec/2026 22:36:05] "GET /api/state HTTP/1.1" 200 -
+[server] routine sensor_vibration_01 seq=47 value=2.46
+[server] routine sensor_gas_01 seq=47 value=56.18
+[server] routine sensor_pressure_01 seq=48 value=102.43
+[server] routine sensor_temp_01 seq=51 value=25.19
+[server] ALERT sensor_pressure_01 seq=49 value=120.86
+[server] routine sensor_vibration_01 seq=48 value=2.15
+[server] routine sensor_gas_01 seq=48 value=54.18
+[server] routine sensor_temp_01 seq=52 value=24.6
+[server] routine sensor_gas_01 seq=49 value=48.65
+[server] routine sensor_pressure_01 seq=50 value=103.4
+[server] routine sensor_vibration_01 seq=49 value=1.93
+[server] routine sensor_temp_01 seq=53 value=26.36
+[server] routine sensor_gas_01 seq=50 value=40.64
+[server] routine sensor_pressure_01 seq=51 value=99.27
+127.0.0.1 - - [22/Dec/2026 22:36:08] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [22/Dec/2026 22:36:08] "GET /api/state HTTP/1.1" 200 -
+127.0.0.1 - - [22/Dec/2026 22:36:08] "GET /favicon.ico HTTP/1.1" 404 -
+[server] ALERT sensor_vibration_01 seq=50 value=8.96
+[server] routine sensor_vibration_01 seq=51 value=2.46
+[server] routine sensor_pressure_01 seq=52 value=100.61
+[server] routine sensor_temp_01 seq=54 value=26.34
+[server] routine sensor_gas_01 seq=51 value=56.2
+[server] ALERT sensor_temp_01 seq=55 value=42.26
+[server] ALERT sensor_vibration_01 seq=52 value=9.06
+[server] routine sensor_vibration_01 seq=53 value=1.57
+[server] routine sensor_temp_01 seq=56 value=25.04
+[server] routine sensor_gas_01 seq=52 value=48.92
+[server] routine sensor_pressure_01 seq=53 value=101.26
+[server] ALERT sensor_vibration_01 seq=54 value=9.24
+[server] ALERT sensor_pressure_01 seq=54 value=123.3
+[server] routine sensor_vibration_01 seq=55 value=2.39
+[server] routine sensor_pressure_01 seq=55 value=100.34
+[server] routine sensor_temp_01 seq=57 value=26.81
+[server] ALERT sensor_gas_01 seq=53 value=161.74
+[server] routine sensor_gas_01 seq=54 value=56.61
+[server] ALERT sensor_vibration_01 seq=56 value=9.49
+[server] routine sensor_vibration_01 seq=57 value=1.97
+[server] routine sensor_pressure_01 seq=56 value=101.01
+[server] routine sensor_temp_01 seq=58 value=24.2
+[server] ALERT sensor_gas_01 seq=55 value=174.39
+[server] routine sensor_gas_01 seq=56 value=54.77
+[server] ALERT sensor_temp_01 seq=59 value=44.33
+[server] routine sensor_vibration_01 seq=58 value=1.66
+[server] routine sensor_pressure_01 seq=57 value=99.07
+[server] routine sensor_temp_01 seq=60 value=26.27
+127.0.0.1 - - [22/Dec/2026 22:36:35] "GET /api/state HTTP/1.1" 200 -
+[server] routine sensor_gas_01 seq=57 value=56.16
+[server] routine sensor_vibration_01 seq=59 value=2.28
+[server] routine sensor_pressure_01 seq=58 value=100.25
+[server] routine sensor_temp_01 seq=61 value=25.3
+[server] routine sensor_vibration_01 seq=60 value=1.62
+[server] routine sensor_gas_01 seq=58 value=50.58
+[server] routine sensor_pressure_01 seq=59 value=101.03
+[server] routine sensor_temp_01 seq=62 value=24.94
+[server] routine sensor_vibration_01 seq=61 value=2.11
+[server] routine sensor_gas_01 seq=59 value=50.18
+[server] routine sensor_pressure_01 seq=60 value=102.75
+[server] routine sensor_temp_01 seq=63 value=23.24
+[server] routine sensor_vibration_01 seq=62 value=2.31
+[server] routine sensor_gas_01 seq=60 value=47.26
+[server] routine sensor_pressure_01 seq=61 value=98.57
+[server] routine sensor_temp_01 seq=64 value=24.6
+[server] routine sensor_vibration_01 seq=63 value=2.19
+[server] routine sensor_pressure_01 seq=62 value=101.19
+[server] routine sensor_temp_01 seq=65 value=24.05
+[server] routine sensor_gas_01 seq=61 value=48.29
+[server] routine sensor_vibration_01 seq=64 value=2.48
+[server] routine sensor_pressure_01 seq=63 value=102.39
+[server] routine sensor_temp_01 seq=66 value=25.19
+[server] routine sensor_gas_01 seq=62 value=55.19
+[server] routine sensor_vibration_01 seq=65 value=2.28
+[server] routine sensor_temp_01 seq=67 value=24.42
+[server] ALERT sensor_pressure_01 seq=64 value=122.68
+[server] routine sensor_gas_01 seq=63 value=42.1
+[server] routine sensor_vibration_01 seq=66 value=2.16
+[server] routine sensor_temp_01 seq=68 value=24.08
+[server] routine sensor_gas_01 seq=64 value=59.8
+[server] routine sensor_pressure_01 seq=65 value=102.45
+[server] ALERT sensor_vibration_01 seq=67 value=9.33
+[server] routine sensor_temp_01 seq=69 value=24.59
+[server] routine sensor_gas_01 seq=65 value=50.35
+[server] routine sensor_pressure_01 seq=66 value=98.24
+[server] routine sensor_vibration_01 seq=68 value=1.86
+[server] routine sensor_gas_01 seq=66 value=40.7
+[server] routine sensor_pressure_01 seq=67 value=102.6
+[server] routine sensor_temp_01 seq=70 value=26.76
+[server] routine sensor_vibration_01 seq=69 value=2.49
+[server] routine sensor_gas_01 seq=67 value=54.67
+[server] routine sensor_pressure_01 seq=68 value=99.47
+[server] routine sensor_temp_01 seq=71 value=23.66
+[server] routine sensor_vibration_01 seq=70 value=2.2
+[server] routine sensor_gas_01 seq=68 value=56.64
+[server] routine sensor_pressure_01 seq=69 value=98.64
+[server] routine sensor_temp_01 seq=72 value=26.05
+[server] routine sensor_vibration_01 seq=71 value=2.21
+[server] routine sensor_gas_01 seq=69 value=43.57
+[server] routine sensor_pressure_01 seq=70 value=98.64
+[server] routine sensor_temp_01 seq=73 value=24.76
+[server] routine sensor_vibration_01 seq=72 value=2.29
+[server] routine sensor_gas_01 seq=70 value=46.3
+[server] routine sensor_pressure_01 seq=71 value=99.51
+[server] routine sensor_temp_01 seq=74 value=24.35
+[server] routine sensor_vibration_01 seq=73 value=1.99
+[server] routine sensor_gas_01 seq=71 value=59.78
+[server] routine sensor_pressure_01 seq=72 value=102.73
+[server] routine sensor_temp_01 seq=75 value=24.39
+[server] routine sensor_vibration_01 seq=74 value=1.7
+[server] routine sensor_pressure_01 seq=73 value=100.45
+[server] routine sensor_temp_01 seq=76 value=23.31
+[server] routine sensor_gas_01 seq=72 value=43.21
+[server] routine sensor_vibration_01 seq=75 value=1.59
+[server] routine sensor_pressure_01 seq=74 value=98.39
+[server] routine sensor_temp_01 seq=77 value=25.44
+[server] routine sensor_gas_01 seq=73 value=46.61
+[server] routine sensor_vibration_01 seq=76 value=1.81
+[server] routine sensor_temp_01 seq=78 value=26.09
+[server] routine sensor_gas_01 seq=74 value=40.25
+[server] routine sensor_pressure_01 seq=75 value=99.11
+[server] routine sensor_vibration_01 seq=77 value=2.07
+[server] routine sensor_temp_01 seq=79 value=25.04
+[server] routine sensor_gas_01 seq=75 value=59.58
+[server] routine sensor_pressure_01 seq=76 value=98.06
+[server] routine sensor_vibration_01 seq=78 value=1.69
+127.0.0.1 - - [22/Dec/2026 22:37:00] "GET /api/state HTTP/1.1" 200 -

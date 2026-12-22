@@ -1,3 +1,3 @@
 mode,delivered,complete,alert_positions,alert_wait_mean_s,alert_wait_max_s,routine_wait_mean_s,routine_wait_max_s,duplicates_blocked,missing_left,gaps_filled
-fifo,245,True,[240; 241; 242; 243; 244],2.49,2.49,1.2,2.485,0,0,0
-priority,245,True,[0; 1; 2; 3; 4],0.0,0.0,1.25,2.488,0,0,240
+fifo,245,True,[240; 241; 242; 243; 244],2.519,2.524,1.201,2.513,0,0,0
+priority,245,True,[0; 1; 2; 3; 4],0.006,0.007,1.246,2.481,0,0,240
